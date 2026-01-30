@@ -1,251 +1,146 @@
-📢 Notification Service (Multicanal)
+# notifications-lib
 
-Un servicio extensible de notificaciones multicanal en Java, diseñado para enviar mensajes a través de diferentes proveedores como Email, SMS, WhatsApp y Push Notifications, usando una arquitectura desacoplada basada en interfaces.
+Librería Java para el envío de notificaciones a través de distintos canales
+(email, SMS, push, etc.), diseñada para ser extensible y fácil de integrar.
 
-🚀 Features
+---
 
-✅ Envío de notificaciones por múltiples canales
-✅ Soporte para múltiples proveedores por canal
-✅ Arquitectura extensible (Open/Closed Principle)
-✅ Fácil integración en proyectos Spring Boot
-✅ Manejo seguro de credenciales mediante configuración externa
+## Requisitos
 
-📦 Instalación
-Requisitos
+- Java 21+
+- Maven 3.8+
+- (Opcional) Docker
 
--Java 17+
+---
 
--Maven o Gradle
+## Instalación
 
--Spring Boot (opcional, recomendado)
+### Clonar el proyecto
 
--Maven
+```bash
+git clone <repo-url>
+cd notifications-lib
+```
 
-Agrega la dependencia:
+### Compilar la librería
 
-<dependency>
-    <groupId>com.company</groupId>
-    <artifactId>notification-service</artifactId>
-    <version>1.0.0</version>
-</dependency>
+```bash
+mvn clean package
+```
 
-Gradle
-implementation 'com.company:notification-service:1.0.0'
+El JAR se generará en:
 
-⚡ Quick Start
+```
+target/
+```
 
-Ejemplo básico enviando un correo:
+---
 
-NotificationService service =
-        new NotificationService(new SendGridEmailProvider());
+## Cómo probar la librería
 
-service.send(
-    NotificationRequest.builder()
-        .channel(Channel.EMAIL)
-        .to("user@example.com")
-        .message("Hola! Bienvenido a nuestra plataforma 🚀")
-        .build()
-);
-
-⚙️ Configuración
-
-El sistema funciona con:
-
-Canales → EMAIL, SMS, WHATSAPP, PUSH
-
-Proveedores → SendGrid, Twilio, Firebase, etc.
-
-Configuración en application.yml
-📧 Email (SendGrid)
-notifications:
-  email:
-    provider: sendgrid
-    apiKey: ${SENDGRID_API_KEY}
-
-📩 SMS (Twilio)
-notifications:
-  sms:
-    provider: twilio
-    accountSid: ${TWILIO_SID}
-    authToken: ${TWILIO_TOKEN}
-    fromNumber: "+51999999999"
-
-💬 WhatsApp (Twilio)
-notifications:
-  whatsapp:
-    provider: twilio
-    fromNumber: "whatsapp:+14155238886"
-
-🔔 Push Notifications (Firebase)
-notifications:
-  push:
-    provider: firebase
-    serviceAccountFile: ${FIREBASE_CREDENTIALS}
-
-🔌 Proveedores soportados
-Canal	Proveedores disponibles
-Email	SendGrid, SMTP (futuro)
-SMS	Twilio
-WhatsApp	Twilio
-Push	Firebase Cloud Messaging
-🧩 Arquitectura
-
-La librería se basa en el patrón Strategy + Factory.
-
-Interfaces principales
-public interface NotificationProvider {
-    void send(NotificationRequest request);
-}
-
-
-Cada canal implementa su proveedor:
-
-SendGridEmailProvider
-
-TwilioSmsProvider
-
-TwilioWhatsAppProvider
-
-FirebasePushProvider
-
-📚 API Reference
-NotificationService
-
-Clase principal para enviar notificaciones.
-
-public class NotificationService {
-    void send(NotificationRequest request);
-}
-
-NotificationRequest
-
-Modelo estándar para todos los canales.
-
-NotificationRequest.builder()
-    .channel(Channel.EMAIL)
-    .to("user@example.com")
-    .message("Hola mundo")
-    .build();
-
-Enum Channel
-EMAIL,
-SMS,
-WHATSAPP,
-PUSH
-
-Providers
-SendGridEmailProvider
-new SendGridEmailProvider(apiKey);
-
-TwilioSmsProvider
-new TwilioSmsProvider(accountSid, authToken, fromNumber);
-
-FirebasePushProvider
-new FirebasePushProvider(credentialsFile);
-
-🔐 Seguridad
-
-Buenas prácticas recomendadas:
-
-✅ Nunca hardcodear credenciales
-
-❌ Incorrecto:
-
-new SendGridEmailProvider("MI_API_KEY");
-
-
-✅ Correcto:
-
-apiKey: ${SENDGRID_API_KEY}
-
-✅ Usar variables de entorno
-export SENDGRID_API_KEY="xxxxx"
-export TWILIO_TOKEN="xxxxx"
-
-✅ Usar un Secret Manager en producción
-
-Recomendado:
-
-AWS Secrets Manager
-
-Azure Key Vault
-
-Hashicorp Vault
-
-✅ Logging seguro
-
-No registrar tokens o claves:
-
-log.info("Sending SMS to {}", phone);
-// NO imprimir authToken
-
-🛠 Roadmap
-
- Retry + Circuit Breaker
-
- Plantillas HTML
-
- Provider SMTP
-
- Integración con AWS SNS
-
- Cola asíncrona con Kafka/RabbitMQ
-
-🤝 Contribución
-
-Pull Requests son bienvenidos.
-
-Fork del repositorio
-
-Crear branch feature
-
-PR con descripción clara
-
-📄 Licencia
-
-MIT License © 2026
-
--------------------------Prueba de la librería--------------------
-Probar con el ejemplo incluido (la forma más rápida)
-
-Esta librería ya trae una clase demo:
-
-📌 Archivo:
-
-src/main/java/com/example/notifications/examples/NotificationExamples.java
-
-▶ Paso 1: Compilar el proyecto
-
-Desde la raíz:
+1.- compilar
 
 mvn clean package
 
+2.-verificar que se crea la carpeta target
+3.- ejecutar el siguiente comando
 
-Esto genera el JAR en:
+java -cp target\notifications-lib-1.0.0.jar com.notifications.lib.examples.Demo
 
-target/notifications-lib-1.0.0.jar
+4.-Resultado esperado del DEMO
 
-▶ Paso 2: Ejecutar el ejemplo
-java -cp target/notifications-lib-1.0.0.jar com.example.notifications.examples.NotificationExamples
+Verás algo similar a:
+
+Fake PUSH sent to user-123: Title
+true
 
 
-✅ Salida esperada
-[SendGrid] Email -> user@mail.com
-[Twilio] SMS -> +51999988877
-[Firebase] Push -> token-xyz
+---
 
-=== Results ===
-NotificationResult[success=true, provider=SendGrid, message=Sent successfully]
-NotificationResult[success=true, provider=Twilio, message=Sent successfully]
-NotificationResult[success=true, provider=Firebase, message=Sent successfully]
-----------------------Probar con Unit Tests (JUnit + Mockito)------------------
-Los tests están aquí:
+## Ejecutar tests unitarios
 
-src/test/java/com/example/notifications/NotificationClientTest.java
+La librería incluye tests unitarios con **JUnit 5**.
 
-▶ Ejecutar todos los tests
+### Ejecutar todos los tests
+
+```bash
 mvn test
+```
 
-Resultado esperado
+Si todos los tests pasan, Maven mostrará:
+
+```
 BUILD SUCCESS
--------------------------------------------------------------------------------
+```
+
+### Estructura de tests
+
+```
+src/test/java
+└── com.notifications.lib
+    └── NotificationServiceTest.java
+```
+
+---
+
+## Probar con Docker
+
+También puedes validar el build usando Docker:
+
+```bash
+docker build -t notifications-lib .
+```
+
+Este comando:
+- Compila la librería
+- Ejecuta los tests
+- Falla si algo no funciona correctamente
+
+---
+
+## Próximos pasos sugeridos
+
+- Agregar Mockito para mockear proveedores externos
+- Separar tests unitarios e integración
+- Medir cobertura con JaCoCo
+- Publicar la librería en Maven Local / Nexus
+
+---
+
+## Autor
+
+notifications-lib – Proyecto educativo / demostrativo
+---
+
+## 🛠️ Requisitos Técnicos
+
+### Obligatorios
+
+- **Java 21 o superior**
+- **Build tool:** Maven
+- **Canales soportados obligatorios:**
+  - Email
+  - Push Notification
+  - SMS
+- **Principios SOLID** aplicados correctamente
+- **Arquitectura extensible**
+  - Permite agregar nuevos canales sin modificar el código existente
+- **Tests unitarios**
+  - No se realizan conexiones reales
+  - Se usan implementaciones fake / mocks
+- **Código limpio**
+  - Clases con responsabilidades claras
+  - Fácil de leer, entender y mantener
+
+---
+
+### Enfoque de diseño
+
+Esta librería sigue una **arquitectura hexagonal (Ports & Adapters)**:
+
+- El **dominio** no depende de frameworks ni infraestructura
+- Los **canales** se agregan mediante nuevos adapters
+- Los **providers externos** se abstraen mediante puertos
+- El core permanece estable ante cambios
+
+Este enfoque permite escalar la librería sin introducir deuda técnica.

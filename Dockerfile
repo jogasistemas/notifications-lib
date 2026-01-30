@@ -1,5 +1,16 @@
-FROM eclipse-temurin:21-jdk-alpine
+# Build stage
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY . .
-RUN mvn clean package -DskipTests
-CMD ["java", "-cp", "target/notifications-lib-1.0.0.jar", "com.example.notifications.examples.NotificationExamples"]
+
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+
+COPY src ./src
+RUN mvn -B -q clean package -DskipTests
+
+# Runtime stage (library validation / smoke test)
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+
+COPY --from=build /app/target/*.jar app.jar
+CMD ["java", "-jar", "app.jar"]
